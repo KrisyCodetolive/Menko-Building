@@ -21,7 +21,7 @@ log_error()   { echo -e "${RED}[ERROR]${NC} $1"; exit 1; }
 VERSION="${1:-}"
 SKIP_TESTS=false
 PUSH_ONLY=false
-DOCKER_IMAGE="${DOCKER_IMAGE:-menko/menko-building-api}"
+DOCKER_IMAGE="${DOCKER_IMAGE:-ismael04/menko-building-api}"
 MAVEN_REPO="${MAVEN_REPO:-D:/.m2/repository}"
 
 # --- Parse arguments ---
