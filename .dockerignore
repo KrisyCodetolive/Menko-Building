@@ -1,0 +1,21 @@
+.git
+.gitignore
+*.md
+target/
+*/target/
+.mvn/
+logs/
+uploads/
+*.log
+.env
+.env.*
+docker-compose*.yml
+scripts/
+docs/
+# IDE
+.idea/
+*.iml
+*.xml.bak
+# OS
+.DS_Store
+Thumbs.db

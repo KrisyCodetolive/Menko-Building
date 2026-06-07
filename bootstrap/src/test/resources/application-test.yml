@@ -1,0 +1,24 @@
+spring:
+  mail:
+    host: localhost
+    port: 9999
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+            required: false
+
+  jpa:
+    show-sql: false
+
+logging:
+  config: classpath:logback-test.xml
+
+app:
+  rate-limiting:
+    enabled: false
+  admin:
+    email: admin@menko-building.com
+    password: Admin@123

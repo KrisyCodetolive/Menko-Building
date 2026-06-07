@@ -1,0 +1,88 @@
+version: '3.9'
+
+# Réseau isolé — aucun service n'est accessible depuis l'extérieur sauf via les ports exposés
+networks:
+  menko-net:
+    driver: bridge
+
+services:
+  app:
+    image: ${DOCKER_IMAGE:-menko/menko-building-api}:${APP_VERSION:-latest}
+    container_name: menko-building-api
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: ${DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      APP_JWT_SECRET: ${JWT_SECRET}
+      APP_JWT_ACCESS_TOKEN_EXPIRY_MS: 900000
+      APP_JWT_REFRESH_TOKEN_EXPIRY_DAYS: 7
+      APP_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      APP_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      STORAGE_PATH: /app/uploads
+      SPRING_MAIL_HOST: ${MAIL_HOST}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${MAIL_USER}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
+      # CORS — origines autorisées (séparées par virgule si plusieurs)
+      APP_CORS_ALLOWED_ORIGINS: ${FRONTEND_URL}
+      # Webhooks — secret HMAC-SHA256 partagé avec les consommateurs
+      APP_WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+    volumes:
+      - D:/menko-building/logs:/app/logs
+      - D:/menko-building/uploads:/app/uploads
+    networks:
+      - menko-net
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '2.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  db:
+    image: postgres:15-alpine
+    container_name: menko-building-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-menko_building}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - D:/docker-data/menko-building-db:/var/lib/postgresql/data
+    networks:
+      - menko-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME:-menko_building}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+    # Ne pas exposer le port en production — accès via réseau interne Docker uniquement
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1.0'
+        reservations:
+          memory: 256M

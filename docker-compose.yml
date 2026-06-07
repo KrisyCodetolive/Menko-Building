@@ -1,0 +1,57 @@
+version: '3.9'
+
+services:
+  app:
+    build: .
+    container_name: menko-building-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/menko_building
+      SPRING_DATASOURCE_USERNAME: menko
+      SPRING_DATASOURCE_PASSWORD: menko_pass
+      APP_JWT_SECRET: ${JWT_SECRET:-changeme-dev-secret-minimum-32-characters-long}
+      APP_JWT_ACCESS_TOKEN_EXPIRY_MS: 900000
+      APP_JWT_REFRESH_TOKEN_EXPIRY_DAYS: 7
+      APP_ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@menko-building.com}
+      APP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+      STORAGE_PATH: /app/uploads
+      SPRING_MAIL_HOST: ${MAIL_HOST:-localhost}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-1025}
+    volumes:
+      - D:/menko-building/logs:/app/logs
+      - D:/menko-building/uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    container_name: menko-building-db
+    environment:
+      POSTGRES_DB: menko_building
+      POSTGRES_USER: menko
+      POSTGRES_PASSWORD: menko_pass
+    volumes:
+      - D:/docker-data/menko-building-db:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U menko -d menko_building"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:latest
+    container_name: menko-building-adminer
+    ports:
+      - "8081:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      - db
+    restart: unless-stopped
