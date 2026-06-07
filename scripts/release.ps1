@@ -21,7 +21,7 @@ function Log-Warn    { param($m) Write-Host "[WARN]  $m" -ForegroundColor Yellow
 function Log-Error   { param($m) Write-Host "[ERROR] $m" -ForegroundColor Red; exit 1 }
 
 # --- Variables ---
-$DockerImage = if ($env:DOCKER_IMAGE) { $env:DOCKER_IMAGE } else { "menko/menko-building-api" }
+$DockerImage = if ($env:DOCKER_IMAGE) { $env:DOCKER_IMAGE } else { "ismael04/menko-building-api" }
 $MavenRepo   = if ($env:MAVEN_REPO)   { $env:MAVEN_REPO }   else { "D:/.m2/repository" }
 
 # --- Validation version ---

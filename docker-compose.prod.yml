@@ -7,7 +7,7 @@ networks:
 
 services:
   app:
-    image: ${DOCKER_IMAGE:-menko/menko-building-api}:${APP_VERSION:-latest}
+    image: ${DOCKER_IMAGE:-ismael04/menko-building-api}:${APP_VERSION:-latest}
     container_name: menko-building-api
     ports:
       - "${APP_PORT:-8080}:8080"
