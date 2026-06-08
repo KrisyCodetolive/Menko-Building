@@ -74,6 +74,9 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+  health:
+    mail:
+      enabled: false   # pas de serveur mail en dev/docker — désactivé pour éviter DOWN
   metrics:
     export:
       prometheus:
