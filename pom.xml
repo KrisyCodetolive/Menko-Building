@@ -13,7 +13,7 @@
 
     <groupId>com.menko</groupId>
     <artifactId>menko-building</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>Menko Building — Parent</name>
     <description>Plateforme de gestion de projets et chantiers BTP — API-first</description>

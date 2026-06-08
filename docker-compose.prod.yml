@@ -1,5 +1,3 @@
-version: '3.9'
-
 # Réseau isolé — aucun service n'est accessible depuis l'extérieur sauf via les ports exposés
 networks:
   menko-net:
